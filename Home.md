@@ -99,6 +99,7 @@ public class ServerPacketData : IPacketData {
         SomeFloat = packet.ReadFloat();
     }
 }
+```
 
 This class contains two methods for writing and reading the data to and from the packet. It also contains some information on reliability. If we mark our data as reliable then the data will be resent if the packet is lost during transit. This should only be used for data that is necessary to be received by the other end.
 
