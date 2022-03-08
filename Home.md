@@ -59,6 +59,7 @@ To be able to use HKMP networking, you will need to develop both a client and a 
 
 First of all, make sure that the `Name` and `Version` properties in both classes that extend `ClientAddon` and `ServerAddon` match. Also, make sure that `NeedsNetwork` is `true`, otherwise you will not be able to access the networking classes needed.
 
+### Addon data sending
 Let's start with sending data (which is bit more straightforward than receiving). Using the client API (`IClientApi`) you can obtain a network sender (`IClientAddonNetworkSender`). To do this however, you need to provide an enum type that contains all possible packet ID values. For example, consider the following:
 
 ```cs
@@ -113,10 +114,65 @@ netSender.SendSingleData(ServerPacketId.PacketId1, new ServerPacketData {
     SomeFloat = 3.141592f
 });
 
-// Send multiple instance of collection data using another packet ID
+// Send multiple instances of data in a collection using another packet ID
 for (var someFloat = 1f; someFloat <= 5f; someFloat += 1f) {
     netSender.SendCollectionData(ServerPacketId.PacketId2, new ServerPacketData {
         SomeFloat = someFloat;
     });
 }
 ```
+
+### Addon data receiving
+Now that we know how to send addon data over the network, we need to do something with that data once it is received on the other end. Similarly to addon data sending, we need to obtain a network receiver through which we can register handlers for the different packet IDs we have. Differently to the network sender, we need to inform the network receiver on how to instantiate our packet data classes when they arrive. This should be function as follows:
+```cs
+private IPacketData InstantiatePacket(ServerPacketId packetId) {
+    switch (packetId) {
+	    case ServerPacketId.PacketId1:
+		    return new ServerPacketData();
+	    case ServerPacketId.PacketId2:
+		    return new ServerPacketData();
+	}
+	
+	return null;
+}
+```
+
+In our running example, we only have a single class for packet data (`ServerPacketData`), so for all cases of packet IDs we will instantiate that class. In an actual addon implementation you will probably want a different packet data class for each ID you have. For the sake of simplicity, we will keep it like this. Now, using this function we can obtain our network receiver:
+
+```cs
+// The server addon instance
+ServerAddon serverAddon = ...;
+// The server API
+IServerApi serverApi = ...;
+var netReceiver = serverApi.NetServer.GetNetworkReceiver<ServerPacketId>(serverAddon, InstantiatePacket);
+```
+
+The network receiver allows us to register packet handlers for any of the packet ID enum values. If we want to handle the `ServerPacketData` on the packet ID `PacketId1` for example, we can do the following:
+
+```cs
+IServerAddonNetworkReceiver<ServerPacketId> netReceiver = ...;
+
+netReceiver.RegisterPacketHandler<ServerPacketData>(ServerPacketId.PacketId1, (id, packetData) => {
+    var someFloat = packetData.SomeFloat;
+	
+	// Do something with this data
+});
+```
+
+Note that the type parameter for the method is the same as the type of the packet data is for the given packet ID. We know that on the given packet ID (`PacketId1`) our client addon is always sending `ServerPacketData` classes, therefore, this is the type we use when registering the packet handler.
+
+This is the gist of addon networking, but what we covered above is only for sending data from a client addon and receiving that data on the server addon. Of course, the reverse communication is also possible and mostly similar, but there are a few differences. Namely, when registering a packet handler for receiving data on a client addon, the signature of the handler will not contain a player ID (since the data is always from the server):
+
+```cs
+// A client addon network receiver with a different type parameter (a similar enum for server to client communication)
+IClientAddonNetworkReceiver<ClientPacketId> netReceiver = ...;
+
+// Register packet handler, but this time for a different packet data class (again similar to ServerPacketData, but now for server to client communication)
+netReceiver.RegisterPacketHandler<ClientPacketData>(ClientPacketId.PacketId1, packetData => {
+    var someData = packetData.SomeData;
+	
+	// Do something with this data, but we don't have the ID in the handler delegate
+});
+```
+
+This covers the basics of addon networking and should get you started with writing your own addons. For a complete project that shows client and server addon implementations that communicate using addon networking, see [this Github project](https://github.com/Extremelyd1/HKMP-ExampleAddon).
