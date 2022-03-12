@@ -9,7 +9,7 @@ The reason for having this divide between client and server addons is basically 
 Addons that require networking are allowed a channel over which they can communicate with their respective counterpart using the existing HKMP network implementation. This means that in order to use networking in your addons, you will need to develop both a client and a server addon. These addons can then communicate with each other to relay important information.
 
 ## Getting started
-The first thing to do when trying to develop an addon for HKMP is to create a new C# class library. The framework you should be targeting is `.NETFramework v4.7.2`, similar to Hollow Knight mods. Next, you should add the reference to the HKMP DLL (`HKMP.dll`) in your project. The latest DLL can be found on the [releases page](https://github.com/Extremelyd1/HKMP/releases).
+The first thing to do when trying to develop an addon for HKMP is to create a new C# class library. The framework you should be targeting is `.NETFramework v4.7.2`, similar to Hollow Knight mods. Next, you should add the reference to the HKMP DLL (`HKMP.dll`) in your project. The latest DLL can be found on the [releases page](https://github.com/Extremelyd1/HKMP/releases). It is also recommended to put the `HKMP.xml` file (which contains the documentation) next to the `HKMP.dll`. This will allow you to see the documentation of all HKMP API members and methods in your IDE.
 
 Then, we can start writing code. In order for HKMP to recognise your class library as an HKMP addon, you'll need to extend either the `ClientAddon` or the `ServerAddon` class. See the code snippets below for an example:
 
