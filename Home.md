@@ -175,4 +175,7 @@ netReceiver.RegisterPacketHandler<ClientPacketData>(ClientPacketId.PacketId1, pa
 });
 ```
 
-This covers the basics of addon networking and should get you started with writing your own addons. For a complete project that shows client and server addon implementations that communicate using addon networking, see [this Github project](https://github.com/Extremelyd1/HKMP-ExampleAddon).
+This covers the basics of addon networking and should get you started with writing your own addons. For example projects that implement the API, see the following:
+
+- [HKMP-ExampleAddon](https://github.com/Extremelyd1/HKMP-ExampleAddon): A project that shows the basics of client and addon creation and uses the networking in a basic form as well.
+- [HKMP-Tag](https://github.com/Extremelyd1/HKMP-Tag): A project that implements a custom game-mode using the HKMP API. This a more advanced project that showcases a fully featured client and server addon.
