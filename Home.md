@@ -18,10 +18,7 @@ using Hkmp.Api.Client;
 
 namespace ExampleAddon {
     public class ExampleClientAddon : ClientAddon {
-        public ExampleClientAddon(IClientApi clientApi) : base(clientApi) {
-        }
-
-        public override void Initialize() {
+        public override void Initialize(IClientApi clientApi) {
             Logger.Info(this, "Initializing client-side example addon!");
         }
 
@@ -37,10 +34,7 @@ using Hkmp.Api.Server;
 
 namespace ExampleAddon {
     public class ExampleServerAddon : ServerAddon {
-        public ExampleServerAddon(IServerApi serverApi) : base(serverApi) {
-        }
-
-        public override void Initialize() {
+        public override void Initialize(IServerApi serverApi) {
             Logger.Info(this, "Initializing server-side example addon!");
         }
 
@@ -51,7 +45,10 @@ namespace ExampleAddon {
 }
 ```
 
-These classes are the starting point of your addon and will allow you to access the respective API. The client and server APIs are passed as a parameter through the constructor, but they are also accessible as a `protected` member variable in the `ClientAddon` and `ServerAddon` classes.
+These classes are the starting point of your addon and will allow you to access the respective API. The client and server APIs are passed as a parameter through the `Initialize` method, but they are also accessible as a `protected` member variable in the `ClientAddon` and `ServerAddon` classes.
+
+Once you have created either a client addon or a server addon class, there are two ways you can have HKMP recognise your addon. HKMP will try to load all available assemblies (`.dll` files) in the `Mods/HKMP` directory and find classes that extend either `ClientAddon` or `ServerAddon` and construct and initialize them. Otherwise, if you are making an integration with an existing mod that is not located in the `Mods/HKMP` directory, you can construct the client or server addon class yourself and pass the instance to HKMP via `ClientAddon.RegisterAddon(clientAddon)` or `ServerAddon.RegisterAddon(serverAddon)`. This should happen during your mods initialization, otherwise these methods will throw an exception.
+
 The APIs offer the addons a way to communicate with their respective counterpart through the existing HKMP networking. This is discussed in more detail and with examples below.
 
 ## Addon networking
