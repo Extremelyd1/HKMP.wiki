@@ -1,4 +1,3 @@
-# Inter-addon communication
 While you can use the already described `INetServer` interfaces for the client and server to communicate across the network (Client -> Server) it's impractical to use network functionality to communicate between addons on the same machine (Addon -> Addon). This sort of eventing is instead provided using the `IEventAggregator` interface provided through both your `IClientApi` and `IServerApi` interfaces.
 
 Usage information:
