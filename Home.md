@@ -176,3 +176,6 @@ This covers the basics of addon networking and should get you started with writi
 
 - [HKMP-ExampleAddon](https://github.com/Extremelyd1/HKMP-ExampleAddon): A project that shows the basics of client and addon creation and uses the networking in a basic form as well.
 - [HKMP-Tag](https://github.com/Extremelyd1/HKMP-Tag): A project that implements a custom game-mode using the HKMP API. This a more advanced project that showcases a fully featured client and server addon.
+
+For more in-depth topics, see the other pages:
+- [Inter-addon communication](https://github.com/Extremelyd1/HKMP/wiki/Inter-addon-communication)
