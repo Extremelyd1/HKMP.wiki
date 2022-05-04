@@ -120,21 +120,21 @@ for (var someFloat = 1f; someFloat <= 5f; someFloat += 1f) {
 ```
 
 ### Addon data receiving
-Now that we know how to send addon data over the network, we need to do something with that data once it is received on the other end. Similarly to addon data sending, we need to obtain a network receiver through which we can register handlers for the different packet IDs we have. Differently to the network sender, we need to inform the network receiver on how to instantiate our packet data classes when they arrive. This should be function as follows:
+Now that we know how to send addon data over the network, we need to do something with that data once it is received on the other end. Similarly to addon data sending, we need to obtain a network receiver through which we can register handlers for the different packet IDs we have. Differently to the network sender, we need to inform the network receiver on how to instantiate our packet data classes when they arrive. This should be a function as follows:
 ```cs
 private IPacketData InstantiatePacket(ServerPacketId packetId) {
     switch (packetId) {
 	    case ServerPacketId.PacketId1:
 		    return new ServerPacketData();
 	    case ServerPacketId.PacketId2:
-		    return new ServerPacketData();
+		    return new PacketDataCollection<ServerPacketData>();
 	}
 	
 	return null;
 }
 ```
 
-In our running example, we only have a single class for packet data (`ServerPacketData`), so for all cases of packet IDs we will instantiate that class. In an actual addon implementation you will probably want a different packet data class for each ID you have. For the sake of simplicity, we will keep it like this. Now, using this function we can obtain our network receiver:
+In our running example, we only have a single class for packet data (`ServerPacketData`), so for all cases of packet IDs we will instantiate that class. However, there is a caveat: since we are sending the `ServerPacketData` class as collection data with the ID `PacketId2`, we need to also instantiate the packet on the receiving side as such. Note that we therefore instantiate a `PacketDataCollection<ServerPacketData>` class instead. Now, using this function we can obtain our network receiver:
 
 ```cs
 // The server addon instance
@@ -156,7 +156,7 @@ netReceiver.RegisterPacketHandler<ServerPacketData>(ServerPacketId.PacketId1, (i
 });
 ```
 
-Note that the type parameter for the method is the same as the type of the packet data is for the given packet ID. We know that on the given packet ID (`PacketId1`) our client addon is always sending `ServerPacketData` classes, therefore, this is the type we use when registering the packet handler.
+Note that the type parameter for the method is the same as the type of the packet data is for the given packet ID. We know that on the given packet ID (`PacketId1`) our client addon is always sending `ServerPacketData` classes, therefore, this is the type we use when registering the packet handler. Similarly for ID `PacketId2`, where we instantiate a `PacketDataCollection<ServerPacketData>` class, we still want to register the packet handler for the type `ServerPacketData` as the collection will automatically be unpacked and the handler will be called for each instance in it.
 
 This is the gist of addon networking, but what we covered above is only for sending data from a client addon and receiving that data on the server addon. Of course, the reverse communication is also possible and mostly similar, but there are a few differences. Namely, when registering a packet handler for receiving data on a client addon, the signature of the handler will not contain a player ID (since the data is always from the server):
 
