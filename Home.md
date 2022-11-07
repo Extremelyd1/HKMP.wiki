@@ -19,7 +19,7 @@ using Hkmp.Api.Client;
 namespace ExampleAddon {
     public class ExampleClientAddon : ClientAddon {
         public override void Initialize(IClientApi clientApi) {
-            Logger.Info(this, "Initializing client-side example addon!");
+            Logger.Info("Initializing client-side example addon!");
         }
 
         protected override string Name => "ExampleAddon";
@@ -35,7 +35,7 @@ using Hkmp.Api.Server;
 namespace ExampleAddon {
     public class ExampleServerAddon : ServerAddon {
         public override void Initialize(IServerApi serverApi) {
-            Logger.Info(this, "Initializing server-side example addon!");
+            Logger.Info("Initializing server-side example addon!");
         }
 
         protected override string Name => "ExampleAddon";
@@ -152,7 +152,7 @@ IServerAddonNetworkReceiver<ServerPacketId> netReceiver = ...;
 netReceiver.RegisterPacketHandler<ServerPacketData>(ServerPacketId.PacketId1, (id, packetData) => {
     var someFloat = packetData.SomeFloat;
 	
-	// Do something with this data
+    // Do something with this data
 });
 ```
 
@@ -168,7 +168,7 @@ IClientAddonNetworkReceiver<ClientPacketId> netReceiver = ...;
 netReceiver.RegisterPacketHandler<ClientPacketData>(ClientPacketId.PacketId1, packetData => {
     var someData = packetData.SomeData;
 	
-	// Do something with this data, but we don't have the ID in the handler delegate
+    // Do something with this data, but we don't have the ID in the handler delegate
 });
 ```
 
